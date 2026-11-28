@@ -1,0 +1,315 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ansh Education</title>
+
+<style>
+* { box-sizing:border-box; }
+body {
+ margin:0;
+ background:#101010;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header {
+ background:#202020;
+ padding:20px;
+ text-align:center;
+ color:#ff3333;
+ font-size:25px;
+ font-weight:bold;
+}
+.hero {
+ text-align:center;
+ padding:45px 15px;
+}
+.hero h1 {font-size:32px;}
+.red {color:#ff3333;}
+button {
+ background:#e60000;
+ color:white;
+ padding:13px 22px;
+ border:0;
+ border-radius:8px;
+ font-size:16px;
+ cursor:pointer;
+ margin-top:12px;
+}
+button:disabled {
+ opacity:.5;
+}
+section {padding:20px;}
+.card {
+ background:#222;
+ padding:18px;
+ margin:12px 0;
+ border-radius:12px;
+ border-left:4px solid red;
+}
+input {
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:7px;
+ margin:10px 0;
+ font-size:16px;
+}
+select {
+ padding:12px;
+ width:100%;
+ border-radius:7px;
+ margin:10px 0;
+}
+.option {
+ display:block;
+ background:#292929;
+ padding:13px;
+ border-radius:8px;
+ margin:9px 0;
+ cursor:pointer;
+}
+.option input {
+ width:auto;
+ margin-right:8px;
+}
+.hidden {display:none;}
+#result {
+ background:#242424;
+ padding:20px;
+ border-radius:12px;
+ text-align:center;
+}
+footer {
+ text-align:center;
+ background:#202020;
+ padding:20px;
+ color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>ANSH EDUCATION</header>
+
+<div class="hero" id="home">
+<h1>Welcome to <span class="red">Ansh Education</span></h1>
+<p>Learn Today, Lead Tomorrow.</p>
+<p>Education is the key to success!</p>
+<button onclick="showCourses()">Start Learning</button>
+</div>
+
+<section id="courses" class="hidden">
+<h2>Our <span class="red">Courses</span></h2>
+
+<div class="card">📚 Mathematics</div>
+<div class="card">📖 English</div>
+<div class="card">🌍 General Knowledge</div>
+<div class="card">💻 Coding</div>
+
+<h2>Student Registration</h2>
+<input id="studentName" placeholder="Enter Your Name">
+
+<select id="subject">
+<option value="GK">General Knowledge</option>
+<option value="Maths">Mathematics</option>
+<option value="English">English</option>
+<option value="Coding">Coding</option>
+</select>
+
+<button onclick="startQuiz()">Start MCQ Test</button>
+</section>
+
+<section id="quiz" class="hidden">
+<h2 class="red">Online MCQ Test</h2>
+<p id="studentInfo"></p>
+<p id="progress"></p>
+<div class="card">
+<h3 id="question"></h3>
+<div id="options"></div>
+</div>
+<button id="nextBtn" onclick="nextQuestion()" disabled>
+Next Question
+</button>
+</section>
+
+<section id="resultPage" class="hidden">
+<div id="result">
+<h2 class="red">Your Result</h2>
+<h3 id="resultName"></h3>
+<h1 id="score"></h1>
+<p id="message"></p>
+<button onclick="restart()">Try Again</button>
+</div>
+</section>
+
+<footer>
+<p>© 2026 ANSH EDUCATION</p>
+<p>Keep Learning, Keep Growing!</p>
+</footer>
+
+<script>
+
+const quizzes = {
+GK: [
+ {q:"What is the capital of India?",
+ a:["Mumbai","New Delhi","Jaipur","Patna"],c:1},
+ {q:"What is the national animal of India?",
+ a:["Lion","Elephant","Tiger","Horse"],c:2},
+ {q:"How many days are in a week?",
+ a:["5","6","7","8"],c:2},
+ {q:"Which planet is known as the Red Planet?",
+ a:["Earth","Mars","Venus","Jupiter"],c:1},
+ {q:"What is the national bird of India?",
+ a:["Parrot","Peacock","Crow","Eagle"],c:1}
+],
+Maths: [
+ {q:"What is 5 + 5?",
+ a:["8","10","12","15"],c:1},
+ {q:"What is 10 × 2?",
+ a:["10","15","20","25"],c:2},
+ {q:"What is 100 ÷ 10?",
+ a:["5","10","20","50"],c:1},
+ {q:"What is 9 × 9?",
+ a:["72","81","90","99"],c:1},
+ {q:"What is 50 - 20?",
+ a:["20","25","30","35"],c:2}
+],
+English: [
+ {q:"What is the plural of Child?",
+ a:["Childs","Children","Childes","Childrens"],c:1},
+ {q:"Choose the correct spelling.",
+ a:["Apple","Appel","Aple","Appl"],c:0},
+ {q:"What is the opposite of Hot?",
+ a:["Warm","Cold","Heat","Fire"],c:1},
+ {q:"Which is a noun?",
+ a:["Run","Beautiful","Book","Quickly"],c:2},
+ {q:"What is the past tense of Go?",
+ a:["Goed","Going","Gone","Went"],c:3}
+],
+Coding: [
+ {q:"What does HTML stand for?",
+ a:["Hyper Text Markup Language","High Text","Home Tool","None"],c:0},
+ {q:"Which tag makes a heading?",
+ a:["<p>","<h1>","<br>","<img>"],c:1},
+ {q:"Which language styles a website?",
+ a:["HTML","CSS","Python","C"],c:1},
+ {q:"Which tag creates a paragraph?",
+ a:["<p>","<h1>","<div>","<head>"],c:0},
+ {q:"Which language adds interactivity to websites?",
+ a:["CSS","JavaScript","HTML","SQL"],c:1}
+]
+};
+
+let questions=[];
+let current=0;
+let points=0;
+let selected=false;
+let name="";
+
+function showCourses(){
+ document.getElementById("courses").classList.remove("hidden");
+ document.getElementById("courses").scrollIntoView({behavior:"smooth"});
+}
+
+function startQuiz(){
+ name=document.getElementById("studentName").value.trim();
+ let subject=document.getElementById("subject").value;
+
+ if(!name){
+  alert("Please enter your name!");
+  return;
+ }
+
+ questions=quizzes[subject];
+ current=0;
+ points=0;
+
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("courses").classList.add("hidden");
+ document.getElementById("quiz").classList.remove("hidden");
+
+ document.getElementById("studentInfo").innerText="Student: "+name;
+ showQuestion();
+}
+
+function showQuestion(){
+ selected=false;
+ let q=questions[current];
+
+ document.getElementById("progress").innerText=
+ "Question "+(current+1)+" of "+questions.length;
+
+ document.getElementById("question").innerText=q.q;
+
+ let html="";
+ q.a.forEach((answer,i)=>{
+ html+=`
+ <label class="option">
+ <input type="radio" name="answer" value="${i}"
+ onchange="chooseAnswer(${i})">
+ ${answer}
+ </label>`;
+ });
+
+ document.getElementById("options").innerHTML=html;
+ document.getElementById("nextBtn").disabled=true;
+
+ document.getElementById("nextBtn").innerText=
+ current===questions.length-1?"Finish Test":"Next Question";
+}
+
+function chooseAnswer(i){
+ if(selected)return;
+ selected=true;
+
+ if(i===questions[current].c){
+  points++;
+ }
+
+ document.getElementById("nextBtn").disabled=false;
+}
+
+function nextQuestion(){
+ if(!selected)return;
+
+ current++;
+
+ if(current<questions.length){
+  showQuestion();
+ }else{
+  showResult();
+ }
+}
+
+function showResult(){
+ document.getElementById("quiz").classList.add("hidden");
+ document.getElementById("resultPage").classList.remove("hidden");
+
+ document.getElementById("resultName").innerText=
+ "Student: "+name;
+
+ document.getElementById("score").innerText=
+ points+" / "+questions.length;
+
+ document.getElementById("message").innerText=
+ points===questions.length
+ ?"Excellent! Perfect Score!"
+ :points>=3
+ ?"Good Job! Keep Learning!"
+ :"Keep Practicing! You Can Do Better!";
+}
+
+function restart(){
+ document.getElementById("resultPage").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("studentName").value="";
+ document.getElementById("home").scrollIntoView();
+}
+
+</script>
+</body>
+</html>
